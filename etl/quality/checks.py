@@ -1,5 +1,6 @@
 """Проверки качества данных на Great Expectations 1.x; правила читаются из YAML."""
 import logging
+from pathlib import Path
 
 import pandas as pd
 import yaml
@@ -7,11 +8,16 @@ import great_expectations as gx
 import great_expectations.expectations as gxe
 from great_expectations.checkpoint import UpdateDataDocsAction
 
-from etl.config import env
+from etl.config import CONFIG_PATH, env
 from etl.logging_setup import get_logger
 
 log = get_logger(__name__)
-RULES_PATH = "/opt/airflow/config/quality_rules.yaml"
+# Правила лежат рядом с pipeline.yaml (config/quality_rules.yaml); путь можно
+# переопределить переменной окружения QUALITY_RULES.
+RULES_PATH = Path(env("QUALITY_RULES", str(CONFIG_PATH.parent / "quality_rules.yaml")))
+# Корень проекта Great Expectations: внутри него лежит каталог gx (контекст,
+# наборы ожиданий, отчёты Data Docs). В контейнере /opt/airflow/gx — том ./gx.
+GX_PROJECT_ROOT = Path(env("GX_PROJECT_ROOT", "/opt/airflow"))
 
 
 class DataQualityError(RuntimeError):
@@ -41,8 +47,8 @@ def _expectation(rule: dict, refs: dict[str, pd.DataFrame]):
 
 def validate(layer: str, name: str, df: pd.DataFrame, refs: dict | None = None) -> dict:
     """Проверяет набор данных; при критическом нарушении поднимает DataQualityError."""
-    rules = yaml.safe_load(open(RULES_PATH, encoding="utf-8"))[layer][name]
-    context = gx.get_context(mode="file", project_root_dir=env("GX_ROOT", "/opt/airflow/gx"))
+    rules = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))[layer][name]
+    context = gx.get_context(mode="file", project_root_dir=GX_PROJECT_ROOT)
     source = context.data_sources.add_or_update_pandas(name=layer)
     try:
         asset = source.get_asset(name)

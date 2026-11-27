@@ -85,6 +85,14 @@ fluent_datasources:
     type: pandas
     id: 693a3c03-0ba3-456b-bcdb-7d2f79236bdd
     assets:
+      products:
+        type: dataframe
+        id: e91500fa-75dc-44bd-8ff8-0f6462966104
+        batch_metadata: {}
+        batch_definitions:
+          whole:
+            id: 579425f6-8a38-4523-b5e8-9e6bde921bc9
+            partitioner:
       sales_lines:
         type: dataframe
         id: 5e27d2c4-a290-4a66-b5f1-47cbe774bc65
@@ -92,6 +100,14 @@ fluent_datasources:
         batch_definitions:
           whole:
             id: 5dc43f64-1931-42cd-9e98-38224db6e90f
+            partitioner:
+      users:
+        type: dataframe
+        id: 88501f1e-3b95-4fb1-8bf6-807110ac5fcb
+        batch_metadata: {}
+        batch_definitions:
+          whole:
+            id: f682d9fd-8b5f-4d24-aacc-97e356a0febd
             partitioner:
   marts:
     type: pandas
@@ -104,6 +120,14 @@ fluent_datasources:
         batch_definitions:
           whole:
             id: 58b6290d-a95b-4979-9521-ce5168735242
+            partitioner:
+      mart_sales_daily:
+        type: dataframe
+        id: c5bd5676-328d-47f4-8246-db50a92c32fb
+        batch_metadata: {}
+        batch_definitions:
+          whole:
+            id: d4947c2c-7cce-405f-94e7-b8eda5b74149
             partitioner:
 analytics_enabled:
 data_context_id: 94e47366-b4fa-427c-a40b-19e1dd085676

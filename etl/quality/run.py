@@ -1,5 +1,5 @@
 """Задачи validate_staging и validate_marts."""
-import pandas as pd
+from sqlalchemy import text
 
 
 def validate_staging(load_date: str) -> list[dict]:
@@ -11,11 +11,13 @@ def validate_staging(load_date: str) -> list[dict]:
 
 
 def validate_marts(load_date: str) -> list[dict]:
+    import pandas as pd
+
     from etl.load.dds import engine
     from etl.quality.checks import validate
     out = []
     with engine().connect() as conn:
         for name in ("mart_sales_daily", "mart_product_abc"):
-            df = pd.read_sql(f"SELECT * FROM mart.{name}", conn)
+            df = pd.read_sql(text(f"SELECT * FROM mart.{name}"), conn)
             out.append(validate("marts", name, df))
     return out

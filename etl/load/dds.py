@@ -50,11 +50,9 @@ def engine():
 
 
 def _buffer(conn, df: pd.DataFrame, name: str) -> None:
-    # Pass the owning SQLAlchemy Engine: pandas 2.2 may treat a SQLAlchemy
-    # Connection from SQLAlchemy 1.4 as a generic DBAPI connection and then
-    # fail trying to call .cursor() on it. The buffer is disposable staging;
-    # use a separate engine connection for its replace/insert operation.
-    df.to_sql(name, conn.engine, schema="buf", if_exists="replace", index=False,
+    # Буферная таблица пишется в том же соединении (и той же транзакции), что и
+    # остальные таблицы слоя dds: при откате прогона изменения откатываются целиком.
+    df.to_sql(name, conn, schema="buf", if_exists="replace", index=False,
               method="multi", chunksize=5000)
 
 
