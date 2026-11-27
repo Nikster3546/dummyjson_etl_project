@@ -1,0 +1,134 @@
+x-airflow-common: &airflow-common
+  image: dummyjson-etl-airflow:latest
+  build: {context: ., dockerfile: docker/airflow.Dockerfile}
+  env_file: .env
+  user: "${AIRFLOW_UID}:0"
+  dns: [8.8.8.8, 1.1.1.1]          # DNS для выхода во внешние API из контейнеров
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AF_DB_USER}:${AF_DB_PASSWORD}@airflow-db/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Samara
+    AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: Europe/Samara
+    AIRFLOW__METRICS__STATSD_ON: "true"
+    AIRFLOW__METRICS__STATSD_HOST: statsd-exporter
+    AIRFLOW__METRICS__STATSD_PORT: "9125"
+    AIRFLOW__METRICS__STATSD_PREFIX: airflow
+    PYTHONPATH: /opt/airflow
+    PIPELINE_CONFIG: /opt/airflow/config/pipeline.yaml
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./etl:/opt/airflow/etl
+    - ./config:/opt/airflow/config
+    - ./sql:/opt/airflow/sql
+    - ./gx:/opt/airflow/gx
+    - ./logs:/opt/airflow/logs
+  depends_on:
+    airflow-db: {condition: service_healthy}
+    dwh-db: {condition: service_healthy}
+    minio-init: {condition: service_completed_successfully}
+
+services:
+  shop-db:                                  # И2: рабочая база заказов
+    image: postgres:16
+    environment: {POSTGRES_DB: shop, POSTGRES_USER: "${OLTP_DB_USER}", POSTGRES_PASSWORD: "${OLTP_DB_PASSWORD}"}
+    volumes:
+      - shop-data:/var/lib/postgresql/data
+      - ./sql/oltp_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${OLTP_DB_USER} -d shop"]
+      interval: 10s
+      retries: 5
+
+  dwh-db:                                   # хранилище: слои dds и mart
+    image: postgres:16
+    environment: {POSTGRES_DB: dwh, POSTGRES_USER: "${DWH_DB_USER}", POSTGRES_PASSWORD: "${DWH_DB_PASSWORD}"}
+    volumes:
+      - dwh-data:/var/lib/postgresql/data
+      - ./sql/dwh_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DWH_DB_USER} -d dwh"]
+      interval: 10s
+      retries: 5
+
+  airflow-db:                               # метаданные Airflow
+    image: postgres:16
+    environment: {POSTGRES_DB: airflow, POSTGRES_USER: "${AF_DB_USER}", POSTGRES_PASSWORD: "${AF_DB_PASSWORD}"}
+    volumes: [af-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AF_DB_USER} -d airflow"]
+      interval: 10s
+      retries: 5
+
+  minio:                                    # озеро данных: слои raw и staging
+    image: ${MINIO_IMAGE:-quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z}
+    command: server /data --console-address ":9001"
+    environment: {MINIO_ROOT_USER: "${MINIO_ROOT_USER}", MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"}
+    volumes: [minio-data:/data]
+    ports: ["9000:9000", "9001:9001"]
+
+  minio-init:                               # создаёт корзины raw и staging
+    image: dummyjson-etl-airflow:latest
+    build: {context: ., dockerfile: docker/airflow.Dockerfile}
+    env_file: .env
+    entrypoint: python
+    command: /init/init_buckets.py
+    volumes: ["./docker/init_buckets.py:/init/init_buckets.py:ro"]
+    depends_on: {minio: {condition: service_started}}
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command: >
+      -c "airflow db migrate && airflow users create --username $$AIRFLOW_ADMIN_USER
+      --password $$AIRFLOW_ADMIN_PASSWORD --firstname Admin --lastname Admin --role Admin
+      --email admin@example.com || true"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports: ["8080:8080"]
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+    restart: unless-stopped
+
+  statsd-exporter:                          # метрики Airflow StatsD -> Prometheus
+    image: prom/statsd-exporter:v0.27.2
+    ports: ["9102:9102"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment: {GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD}"}
+    volumes: [grafana-data:/var/lib/grafana]
+    ports: ["3001:3000"]
+
+  metabase:                                 # дашборды продаж
+    image: metabase/metabase:latest
+    ports: ["3000:3000"]
+    volumes: [metabase-data:/metabase-data]
+    environment: {MB_DB_FILE: /metabase-data/metabase.db}
+
+  order-generator:                          # генератор заказов, запускается вручную
+    <<: *airflow-common
+    profiles: ["tools"]
+    entrypoint: python
+    command: generator/order_generator.py --orders 300
+    volumes:
+      - ./generator:/opt/airflow/generator
+      - ./etl:/opt/airflow/etl
+      - ./config:/opt/airflow/config
+    depends_on: {shop-db: {condition: service_healthy}}
+
+volumes: {shop-data: {}, dwh-data: {}, af-data: {}, minio-data: {}, grafana-data: {}, metabase-data: {}}

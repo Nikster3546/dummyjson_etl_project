@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "id": "f9695cdb-ddd8-4d01-addd-e6ff79fb9658",
+      "kwargs": {
+        "column": "abc_class",
+        "value_set": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "cd9cccea-1b9e-4817-a274-c012c57f5e23",
+      "kwargs": {
+        "column": "cum_share_pct",
+        "max_value": 100.01,
+        "min_value": 0.0
+      },
+      "meta": {
+        "severity": "warning"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    }
+  ],
+  "id": "92acf5c9-6e3b-4fee-b6b0-ebd0b593adc2",
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "name": "marts.mart_product_abc",
+  "notes": null
+}

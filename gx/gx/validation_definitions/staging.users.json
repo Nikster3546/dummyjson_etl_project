@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "88501f1e-3b95-4fb1-8bf6-807110ac5fcb",
+      "name": "users"
+    },
+    "batch_definition": {
+      "id": "f682d9fd-8b5f-4d24-aacc-97e356a0febd",
+      "name": "whole"
+    },
+    "datasource": {
+      "id": "693a3c03-0ba3-456b-bcdb-7d2f79236bdd",
+      "name": "staging"
+    }
+  },
+  "id": "9e094c3d-be9f-4ed5-9510-ef734390b672",
+  "name": "staging.users",
+  "suite": {
+    "id": "9163ad58-f639-4010-90b0-b99568c7d9d7",
+    "name": "staging.users"
+  }
+}

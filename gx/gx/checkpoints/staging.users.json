@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "name": "update_data_docs",
+      "site_names": [],
+      "type": "update_data_docs"
+    }
+  ],
+  "id": "997da2bf-58cb-4390-8b7c-82a8b0d9c521",
+  "name": "staging.users",
+  "result_format": "SUMMARY",
+  "validation_definitions": [
+    {
+      "id": "9e094c3d-be9f-4ed5-9510-ef734390b672",
+      "name": "staging.users"
+    }
+  ]
+}

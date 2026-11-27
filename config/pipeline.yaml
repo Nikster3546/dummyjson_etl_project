@@ -1,0 +1,28 @@
+# Параметры конвейера. Секреты (пароли, токены) здесь не хранятся: они берутся из .env
+timezone: Europe/Samara
+schedule: "0 5 * * *"          # 05:00 по самарскому времени (UTC+4)
+
+http:
+  timeout_sec: 30
+  retry_waits: [30, 60, 120]   # паузы между повторами, с (FR-1.4)
+
+dummyjson:
+  base_url: https://dummyjson.com
+  page_size: 100
+  token_ttl_min: 30
+
+cbr:
+  url: https://www.cbr.ru/scripts/XML_daily.asp
+  currencies: [USD]
+
+storage:
+  raw_bucket: raw
+  staging_bucket: staging
+
+scd2:
+  tracked_columns: [price_usd, category, stock]
+  first_valid_from: "2000-01-01"
+  open_valid_to: "9999-12-31"
+
+marts:
+  excluded_statuses: [cancelled]

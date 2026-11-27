@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "eef26f33-ebb4-4092-8470-35323893b7a4",
+      "name": "mart_product_abc"
+    },
+    "batch_definition": {
+      "id": "58b6290d-a95b-4979-9521-ce5168735242",
+      "name": "whole"
+    },
+    "datasource": {
+      "id": "99673343-8378-4c20-9c31-5c375892c346",
+      "name": "marts"
+    }
+  },
+  "id": "3541ab01-cbaa-4455-bb0b-7a2c12bd6515",
+  "name": "marts.mart_product_abc",
+  "suite": {
+    "id": "92acf5c9-6e3b-4fee-b6b0-ebd0b593adc2",
+    "name": "marts.mart_product_abc"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "id": "14a51ed6-cf0e-49fa-95d4-f34bad5b5638",
+      "kwargs": {
+        "column": "revenue_rub"
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "ea548371-1e70-466d-a214-66f9da3097e8",
+      "kwargs": {
+        "column": "aov_rub",
+        "min_value": 0.0
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    }
+  ],
+  "id": "7d3b6f36-04c5-4684-87ae-01a5da3739db",
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "name": "marts.mart_sales_daily",
+  "notes": null
+}

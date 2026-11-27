@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "5e27d2c4-a290-4a66-b5f1-47cbe774bc65",
+      "name": "sales_lines"
+    },
+    "batch_definition": {
+      "id": "5dc43f64-1931-42cd-9e98-38224db6e90f",
+      "name": "whole"
+    },
+    "datasource": {
+      "id": "693a3c03-0ba3-456b-bcdb-7d2f79236bdd",
+      "name": "staging"
+    }
+  },
+  "id": "9bfa53f6-60a1-447a-b86b-eb11ccbe812f",
+  "name": "staging.sales_lines",
+  "suite": {
+    "id": "0fba2849-e37d-42eb-8e80-8a80b7bd8113",
+    "name": "staging.sales_lines"
+  }
+}

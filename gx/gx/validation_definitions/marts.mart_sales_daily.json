@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "c5bd5676-328d-47f4-8246-db50a92c32fb",
+      "name": "mart_sales_daily"
+    },
+    "batch_definition": {
+      "id": "d4947c2c-7cce-405f-94e7-b8eda5b74149",
+      "name": "whole"
+    },
+    "datasource": {
+      "id": "99673343-8378-4c20-9c31-5c375892c346",
+      "name": "marts"
+    }
+  },
+  "id": "6d38d69a-f94e-48c0-89a9-68c209a08f8d",
+  "name": "marts.mart_sales_daily",
+  "suite": {
+    "id": "7d3b6f36-04c5-4684-87ae-01a5da3739db",
+    "name": "marts.mart_sales_daily"
+  }
+}

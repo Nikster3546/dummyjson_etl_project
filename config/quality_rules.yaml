@@ -1,0 +1,42 @@
+# Правила качества данных.
+# severity: critical останавливает загрузку (FR-5.4), warning пишет в журнал
+staging:
+  products:
+    - {type: not_null, column: product_id, severity: critical}
+    - {type: unique, column: product_id, severity: critical}
+    - {type: not_null, column: title, severity: critical}
+    - {type: between, column: price_usd, min: 0, strict_min: true,
+       severity: critical}
+    - {type: between, column: discount_pct, min: 0, max: 100,
+       severity: critical}
+    - {type: between, column: rating, min: 0, max: 5, severity: warning}
+    - {type: between, column: stock, min: 0, severity: critical}
+  users:
+    - {type: not_null, column: customer_id, severity: critical}
+    - {type: unique, column: customer_id, severity: critical}
+    - {type: between, column: age, min: 0, max: 120, severity: warning}
+  sales_lines:
+    - {type: not_null, column: order_id, severity: critical}
+    - {type: not_null, column: product_id, severity: critical}
+    - {type: unique_compound, columns: [order_id, line_no],
+       severity: critical}
+    - {type: between, column: quantity, min: 1, severity: critical}
+    - {type: between, column: price_usd, min: 0, strict_min: true,
+       severity: critical}
+    - {type: not_null, column: rate_rub, severity: critical}
+    - {type: in_set, column: status,
+       values: [new, paid, shipped, delivered, cancelled],
+       severity: warning}
+    - {type: in_set_ref, column: customer_id, ref: users.customer_id,
+       severity: critical}
+    - {type: in_set_ref, column: product_id, ref: products.product_id,
+       severity: critical}
+marts:
+  mart_sales_daily:
+    - {type: not_null, column: revenue_rub, severity: critical}
+    - {type: between, column: aov_rub, min: 0, severity: critical}
+  mart_product_abc:
+    - {type: in_set, column: abc_class, values: [A, B, C],
+       severity: critical}
+    - {type: between, column: cum_share_pct, min: 0, max: 100.01,
+       severity: warning}

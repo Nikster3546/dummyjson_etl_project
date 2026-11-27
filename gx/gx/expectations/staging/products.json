@@ -1,0 +1,94 @@
+{
+  "expectations": [
+    {
+      "id": "86dd013b-443a-4158-90f6-eaf00d7ba57c",
+      "kwargs": {
+        "column": "product_id"
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "f52e57d0-5ce0-4699-b13c-f91e545c8415",
+      "kwargs": {
+        "column": "product_id"
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_unique"
+    },
+    {
+      "id": "30426c39-eb9a-49dc-942f-d4c018b37355",
+      "kwargs": {
+        "column": "title"
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "01a58ed9-488a-43e9-8297-f54a4d907a20",
+      "kwargs": {
+        "column": "price_usd",
+        "min_value": 0.0,
+        "strict_min": true
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "d98c0c8b-549d-4d0d-a653-6cb62b36660c",
+      "kwargs": {
+        "column": "discount_pct",
+        "max_value": 100.0,
+        "min_value": 0.0
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "1a9b1ef6-24b0-4360-8539-a4730b5b25f3",
+      "kwargs": {
+        "column": "rating",
+        "max_value": 5.0,
+        "min_value": 0.0
+      },
+      "meta": {
+        "severity": "warning"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "23a769fe-45b7-4be3-b3bb-d8c0170a032b",
+      "kwargs": {
+        "column": "stock",
+        "min_value": 0.0
+      },
+      "meta": {
+        "severity": "critical"
+      },
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    }
+  ],
+  "id": "8a78a9b4-c72d-43e2-8dbd-ac281da40a82",
+  "meta": {
+    "great_expectations_version": "1.25.0"
+  },
+  "name": "staging.products",
+  "notes": null
+}

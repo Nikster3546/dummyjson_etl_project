@@ -1,0 +1,4 @@
+.env
+logs/
+gx/uncommitted/
+__pycache__/
